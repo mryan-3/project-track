@@ -2,10 +2,6 @@ import { useEffect } from "react";
 import { useKanbanStore } from "@/store/kanban-store";
 
 export function useBoardShortcuts() {
-  const columns = useKanbanStore((s) => s.columns);
-  const undo = useKanbanStore((s) => s.undo);
-  const addTask = useKanbanStore((s) => s.addTask);
-
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const activeEl = document.activeElement;
@@ -18,18 +14,20 @@ export function useBoardShortcuts() {
         return;
       }
 
+      const state = useKanbanStore.getState();
+
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
         e.preventDefault();
-        undo();
+        state.undo();
       } else if (e.key.toLowerCase() === "n") {
         e.preventDefault();
-        if (columns[0]) {
-          addTask(columns[0].id, "New Task", "medium");
+        if (state.columns.length > 0) {
+          state.addTask(state.columns[0].id, "New Task", "medium");
         }
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [columns, undo, addTask]);
+  }, []);
 }

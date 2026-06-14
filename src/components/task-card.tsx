@@ -6,9 +6,10 @@ interface TaskCardProps {
   id: string;
   title: string;
   priority: "low" | "medium" | "high";
+  onClick?: () => void;
 }
 
-export function TaskCard({ id, title, priority }: TaskCardProps) {
+export function TaskCard({ id, title, priority, onClick }: TaskCardProps) {
   const {
     attributes,
     listeners,
@@ -27,10 +28,11 @@ export function TaskCard({ id, title, priority }: TaskCardProps) {
     <div
       ref={setNodeRef}
       style={style}
-      className={`bg-surface p-4 rounded-2xl border border-black/[0.04] transition-all duration-300 ${
+      onClick={onClick}
+      className={`bg-surface p-4 rounded-2xl border transition-all duration-300 ${
         isDragging 
-          ? "opacity-60 shadow-premium-hover scale-105 z-50 cursor-grabbing" 
-          : "shadow-premium hover:shadow-premium-hover hover:-translate-y-1"
+          ? "opacity-60 shadow-premium-hover scale-105 z-50 cursor-grabbing border-vermilion" 
+          : "shadow-premium border-black/[0.04] hover:border-charcoal-muted/30 hover:shadow-premium-hover cursor-pointer"
       }`}
       {...attributes}
       {...listeners}

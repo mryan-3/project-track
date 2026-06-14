@@ -16,9 +16,10 @@ interface BoardColumnProps {
   id: string;
   title: string;
   tasks: Task[];
+  onTaskClick?: (taskId: string) => void;
 }
 
-export function BoardColumn({ id, title, tasks }: BoardColumnProps) {
+export function BoardColumn({ id, title, tasks, onTaskClick }: BoardColumnProps) {
   const { setNodeRef } = useDroppable({ id });
   const addTask = useKanbanStore((s) => s.addTask);
   const [isAdding, setIsAdding] = useState(false);
@@ -44,7 +45,7 @@ export function BoardColumn({ id, title, tasks }: BoardColumnProps) {
       >
         <SortableContext items={tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
           {tasks.map((task) => (
-            <TaskCard key={task.id} {...task} />
+            <TaskCard key={task.id} {...task} onClick={() => onTaskClick?.(task.id)} />
           ))}
         </SortableContext>
         
