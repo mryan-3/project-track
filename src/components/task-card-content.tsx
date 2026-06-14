@@ -6,13 +6,16 @@ interface TaskCardContentProps {
   title: string;
   priority: "low" | "medium" | "high";
   updatedAt: number;
+  dueDate?: number;
 }
 
-export function TaskCardContent({ id, title, priority, updatedAt }: TaskCardContentProps) {
-  // Use the last segment of the UUID or a fallback for the task number
+export function TaskCardContent({ id, title, priority, updatedAt, dueDate }: TaskCardContentProps) {
   const taskNumber = id.split('-').pop()?.substring(0, 4).toUpperCase() || "0000";
   
-  const formattedDate = new Date(updatedAt).toLocaleDateString("en-US", {
+  const displayDateMs = dueDate || updatedAt;
+  const isOverdue = dueDate ? new Date(dueDate).setHours(0,0,0,0) < new Date().setHours(0,0,0,0) : false;
+
+  const formattedDate = new Date(displayDateMs).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric"
   });
@@ -32,9 +35,9 @@ export function TaskCardContent({ id, title, priority, updatedAt }: TaskCardCont
         <span className="text-xs font-bold text-charcoal-muted">FW-{taskNumber}</span>
         
         <div className="flex items-center gap-3 text-charcoal-muted">
-          <div className="flex items-center gap-1">
-            <CalendarBlank size={14} weight="bold" />
-            <span className="text-xs font-medium">{formattedDate}</span>
+          <div className={`flex items-center gap-1 ${isOverdue ? 'text-vermilion' : ''}`}>
+            <CalendarBlank size={14} weight={dueDate ? "fill" : "bold"} />
+            <span className="text-xs font-medium">{dueDate ? `Due ${formattedDate}` : formattedDate}</span>
           </div>
           <div className="w-5 h-5 rounded-full bg-vermilion text-white flex items-center justify-center text-[10px] font-bold ml-1">
             RM

@@ -7,6 +7,7 @@ export interface Task {
   title: string;
   description?: string;
   priority: "low" | "medium" | "high";
+  dueDate?: number;
   createdAt: number;
   updatedAt: number;
   version: number;

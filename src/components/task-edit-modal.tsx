@@ -14,11 +14,19 @@ export function TaskEditModal({ taskId, onClose }: TaskEditModalProps) {
   const [title, setTitle] = useState(task?.title || "");
   const [desc, setDesc] = useState(task?.description || "");
   const [priority, setPriority] = useState<Task["priority"]>(task?.priority || "medium");
+  const [dueDate, setDueDate] = useState<string>(
+    task?.dueDate ? new Date(task.dueDate).toISOString().split('T')[0] : ""
+  );
 
   if (!task) return null;
 
   const handleSave = () => {
-    editTask(taskId, { title, description: desc, priority });
+    editTask(taskId, { 
+      title, 
+      description: desc, 
+      priority, 
+      dueDate: dueDate ? new Date(dueDate).getTime() : undefined 
+    });
     onClose();
   };
 
@@ -53,22 +61,34 @@ export function TaskEditModal({ taskId, onClose }: TaskEditModalProps) {
             />
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-charcoal-muted uppercase tracking-wider">Priority</label>
-            <div className="flex gap-2">
-              {(["low", "medium", "high"] as const).map((p) => (
-                <button
-                  key={p}
-                  onClick={() => setPriority(p)}
-                  className={`flex-1 py-2 rounded-xl text-xs font-semibold capitalize transition-colors cursor-pointer ${
-                    priority === p 
-                      ? "bg-vermilion text-white shadow-sm" 
-                      : "bg-tray text-charcoal hover:bg-black/[0.04]"
-                  }`}
-                >
-                  {p}
-                </button>
-              ))}
+          <div className="flex gap-4">
+            <div className="flex flex-col gap-1.5 flex-1">
+              <label className="text-xs font-semibold text-charcoal-muted uppercase tracking-wider">Priority</label>
+              <div className="flex gap-2">
+                {(["low", "medium", "high"] as const).map((p) => (
+                  <button
+                    key={p}
+                    onClick={() => setPriority(p)}
+                    className={`flex-1 py-2.5 rounded-xl text-xs font-semibold capitalize transition-colors cursor-pointer ${
+                      priority === p 
+                        ? "bg-vermilion text-white shadow-sm" 
+                        : "bg-tray text-charcoal hover:bg-black/[0.04]"
+                    }`}
+                  >
+                    {p}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-1.5 w-[140px]">
+              <label className="text-xs font-semibold text-charcoal-muted uppercase tracking-wider">Due Date</label>
+              <input 
+                type="date"
+                value={dueDate} 
+                onChange={(e) => setDueDate(e.target.value)} 
+                className="bg-tray rounded-xl px-3 py-2.5 text-sm font-medium text-charcoal outline-none focus:ring-2 focus:ring-vermilion/20 focus:bg-surface border border-transparent focus:border-border-subtle cursor-pointer"
+              />
             </div>
           </div>
         </div>
