@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState } from "react";
 import { MagnifyingGlass, Bell, Faders, UserPlus, SquaresFour } from "@phosphor-icons/react";
 import { Button } from "./ui/button";
