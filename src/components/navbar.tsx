@@ -1,8 +1,22 @@
-"use client";
+import { useEffect, useState } from "react";
 import { MagnifyingGlass, Bell, Faders, UserPlus, SquaresFour } from "@phosphor-icons/react";
 import { Button } from "./ui/button";
 
 export function Navbar() {
+  const [isOnline, setIsOnline] = useState(true);
+
+  useEffect(() => {
+    setIsOnline(navigator.onLine);
+    const o = () => setIsOnline(true);
+    const f = () => setIsOnline(false);
+    window.addEventListener("online", o);
+    window.addEventListener("offline", f);
+    return () => {
+      window.removeEventListener("online", o);
+      window.removeEventListener("offline", f);
+    };
+  }, []);
+
   return (
     <header className="flex items-center justify-between px-6 py-3 border-b border-border-subtle bg-surface shadow-sm z-10">
       <div className="flex items-center gap-6">
@@ -18,6 +32,17 @@ export function Navbar() {
         <div className="hidden md:flex items-center gap-3">
           <h2 className="text-[15px] font-semibold text-charcoal">Q3 Roadmap</h2>
           <span className="bg-tray border border-border-subtle text-charcoal-muted text-[10px] uppercase font-bold px-2 py-0.5 rounded-full tracking-wider">Private</span>
+          {isOnline ? (
+            <span className="bg-[#E6F3E6] border border-[#2B602B]/10 text-[#2B602B] text-[10px] uppercase font-bold px-2 py-0.5 rounded-full tracking-wider flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#4D994D]" />
+              Synced
+            </span>
+          ) : (
+            <span className="bg-[#FDECE9] border border-[#992211]/10 text-[#992211] text-[10px] uppercase font-bold px-2 py-0.5 rounded-full tracking-wider flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#E24A2A] animate-pulse" />
+              Offline Mode
+            </span>
+          )}
         </div>
       </div>
 

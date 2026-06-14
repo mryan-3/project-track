@@ -1,50 +1,68 @@
 "use client";
 
-import { DndContext, closestCorners } from "@dnd-kit/core";
-import { Plus } from "@phosphor-icons/react";
+import { DndContext, closestCorners, DragEndEvent } from "@dnd-kit/core";
+import { useKanbanStore } from "@/store/kanban-store";
+import { useBoardSync } from "@/hooks/use-board-sync";
+import { useBoardShortcuts } from "@/hooks/use-board-shortcuts";
 import { BoardColumn } from "./board-column";
 
-const MOCK_DATA = [
-  {
-    id: "col-1",
-    title: "To Do",
-    tasks: [
-      { id: "task-1", title: "Setup IndexedDB persistence", priority: "high" as const },
-      { id: "task-2", title: "Design the sync queue architecture", priority: "medium" as const },
-    ]
-  },
-  {
-    id: "col-2",
-    title: "In Progress",
-    tasks: [
-      { id: "task-3", title: "Implement basic drag and drop", priority: "high" as const },
-    ]
-  },
-  {
-    id: "col-3",
-    title: "Done",
-    tasks: [
-      { id: "task-4", title: "Setup Next.js with Tailwind v4", priority: "low" as const },
-    ]
-  }
-];
-
 export function KanbanBoard() {
+  const { isLoaded, conflictMessage } = useBoardSync();
+  useBoardShortcuts();
+  const columns = useKanbanStore((s) => s.columns);
+  const tasks = useKanbanStore((s) => s.tasks);
+  const moveTask = useKanbanStore((s) => s.moveTask);
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over) return;
+
+    const taskId = active.id as string;
+    const overId = over.id as string;
+
+    const targetCol = columns.find((c) => c.id === overId);
+    let targetColId = overId;
+    let targetIndex = 0;
+
+    if (!targetCol) {
+      const targetCard = tasks.find((t) => t.id === overId);
+      if (!targetCard) return;
+      targetColId = targetCard.columnId;
+      
+      const colTasks = tasks.filter((t) => t.columnId === targetColId && !t.deleted);
+      targetIndex = colTasks.findIndex((t) => t.id === overId);
+    } else {
+      const colTasks = tasks.filter((t) => t.columnId === targetColId && !t.deleted);
+      targetIndex = colTasks.length;
+    }
+
+    moveTask(taskId, targetColId, targetIndex);
+  };
+
+  if (!isLoaded) return <div className="flex-1 p-6 text-charcoal-muted">Syncing workspace...</div>;
+
   return (
-    <div className="flex-1 overflow-x-auto p-6">
-      <DndContext collisionDetection={closestCorners}>
-        <div className="flex gap-6 items-start h-full pb-4">
-          {MOCK_DATA.map((col) => (
-            <BoardColumn key={col.id} id={col.id} title={col.title} tasks={col.tasks} />
-          ))}
-          
-          {/* Add New Column Placeholder */}
-          <button className="shrink-0 w-[340px] h-[88px] rounded-[24px] border-2 border-dashed border-border-subtle bg-transparent hover:bg-black/[0.02] hover:border-charcoal-muted transition-colors flex items-center justify-center gap-2 text-charcoal-muted font-medium cursor-pointer outline-none focus:ring-2 focus:ring-vermilion focus:ring-offset-2">
-            <Plus size={20} weight="bold" />
-            Add New Column
-          </button>
+    <div className="flex-1 flex flex-col overflow-hidden relative">
+      {conflictMessage && (
+        <div className="absolute top-4 right-6 bg-vermilion text-white px-4 py-2.5 rounded-xl shadow-lg z-50 text-sm font-semibold animate-slide-in">
+          {conflictMessage}
         </div>
-      </DndContext>
+      )}
+      
+      <div className="flex-1 overflow-x-auto p-6">
+        <DndContext collisionDetection={closestCorners} onDragEnd={handleDragEnd}>
+          <div className="flex gap-6 items-start h-full pb-4">
+            {columns.map((col) => (
+              <BoardColumn 
+                key={col.id} 
+                id={col.id} 
+                title={col.title} 
+                tasks={tasks.filter((t) => t.columnId === col.id && !t.deleted)} 
+              />
+            ))}
+          </div>
+        </DndContext>
+      </div>
     </div>
   );
 }
