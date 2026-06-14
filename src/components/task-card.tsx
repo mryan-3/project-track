@@ -6,10 +6,11 @@ interface TaskCardProps {
   id: string;
   title: string;
   priority: "low" | "medium" | "high";
+  updatedAt: number;
   onClick?: () => void;
 }
 
-export function TaskCard({ id, title, priority, onClick }: TaskCardProps) {
+export function TaskCard({ id, title, priority, updatedAt, onClick }: TaskCardProps) {
   const {
     attributes,
     listeners,
@@ -37,7 +38,7 @@ export function TaskCard({ id, title, priority, onClick }: TaskCardProps) {
       {...attributes}
       {...listeners}
     >
-      <TaskCardContent id={id} title={title} priority={priority} />
+      <TaskCardContent id={id} title={title} priority={priority} updatedAt={updatedAt} />
     </div>
   );
 }

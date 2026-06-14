@@ -88,7 +88,7 @@ export function KanbanBoard() {
           <DragOverlay>
             {activeTask ? (
               <div className="opacity-90 scale-[1.02] rotate-2 shadow-2xl cursor-grabbing">
-                <TaskCard id={activeTask.id} title={activeTask.title} priority={activeTask.priority} />
+                <TaskCard id={activeTask.id} title={activeTask.title} priority={activeTask.priority} updatedAt={activeTask.updatedAt} />
               </div>
             ) : null}
           </DragOverlay>

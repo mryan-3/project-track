@@ -1,14 +1,21 @@
-import { DotsSix, ChatCircle, CalendarBlank } from "@phosphor-icons/react";
+import { DotsSix, CalendarBlank } from "@phosphor-icons/react";
 import { PriorityBadge } from "./ui/priority-badge";
 
 interface TaskCardContentProps {
   id: string;
   title: string;
   priority: "low" | "medium" | "high";
+  updatedAt: number;
 }
 
-export function TaskCardContent({ id, title, priority }: TaskCardContentProps) {
-  const taskNumber = id.split('-')[1] || "0";
+export function TaskCardContent({ id, title, priority, updatedAt }: TaskCardContentProps) {
+  // Use the last segment of the UUID or a fallback for the task number
+  const taskNumber = id.split('-').pop()?.substring(0, 4).toUpperCase() || "0000";
+  
+  const formattedDate = new Date(updatedAt).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric"
+  });
 
   return (
     <div className="flex flex-col gap-3">
@@ -27,11 +34,7 @@ export function TaskCardContent({ id, title, priority }: TaskCardContentProps) {
         <div className="flex items-center gap-3 text-charcoal-muted">
           <div className="flex items-center gap-1">
             <CalendarBlank size={14} weight="bold" />
-            <span className="text-xs font-medium">Oct 12</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <ChatCircle size={14} weight="bold" />
-            <span className="text-xs font-medium">2</span>
+            <span className="text-xs font-medium">{formattedDate}</span>
           </div>
           <div className="w-5 h-5 rounded-full bg-vermilion text-white flex items-center justify-center text-[10px] font-bold ml-1">
             RM
