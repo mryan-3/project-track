@@ -1,5 +1,5 @@
 import { useKanbanStore, Task, Column } from "@/store/kanban-store";
-import { saveTask, addToSyncQueue, getSyncQueue, removeFromSyncQueue } from "./db";
+import { saveTask, saveColumn, addToSyncQueue, getSyncQueue, removeFromSyncQueue } from "./db";
 
 const channel = new BroadcastChannel("flowtrack_channel");
 let isApplyingRemoteChange = false;
@@ -118,16 +118,12 @@ export function initStorePersister() {
   useKanbanStore.subscribe(async (state, prevState) => {
     if (isApplyingRemoteChange) return;
 
+    // 1. Sync Tasks
     const prevTasksMap = new Map(prevState.tasks.map((t) => [t.id, t]));
-
     for (const task of state.tasks) {
       const prev = prevTasksMap.get(task.id);
-      
-      // If task is new or updated locally
       if (!prev || prev.version !== task.version || prev.deleted !== task.deleted) {
         await saveTask(task);
-
-        // Queue synchronization action
         await addToSyncQueue({
           entityType: "task",
           entityId: task.id,
@@ -135,10 +131,24 @@ export function initStorePersister() {
           payload: task,
           timestamp: Date.now(),
         });
+        if (navigator.onLine) triggerBackgroundSync();
+      }
+    }
 
-        if (navigator.onLine) {
-          triggerBackgroundSync();
-        }
+    // 2. Sync Columns
+    const prevColsMap = new Map(prevState.columns.map((c) => [c.id, c]));
+    for (const col of state.columns) {
+      const prev = prevColsMap.get(col.id);
+      if (!prev || prev.title !== col.title || prev.position !== col.position) {
+        await saveColumn(col);
+        await addToSyncQueue({
+          entityType: "column",
+          entityId: col.id,
+          operation: !prev ? "create" : "update",
+          payload: col,
+          timestamp: Date.now(),
+        });
+        if (navigator.onLine) triggerBackgroundSync();
       }
     }
 
