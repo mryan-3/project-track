@@ -8,7 +8,7 @@ const instrumentSans = Instrument_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "FlowTrack",
+  title: "ProgressTrack",
   description: "Local-first Kanban Application",
 };
 
